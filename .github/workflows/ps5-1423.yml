@@ -1,0 +1,19 @@
+name: ps5-1423
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      PS5_PAYLOAD_SDK: /opt/ps5-payload-sdk
+      LLVM_CONFIG: /usr/bin/llvm-config-18
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang-18 lld-18 llvm-18 nasm pkg-config
+      - run: git clone --depth 1 https://github.com/ps5-payload-dev/sdk /tmp/sdk
+      - run: sudo make -C /tmp/sdk LLVM_CONFIG=$LLVM_CONFIG DESTDIR=$PS5_PAYLOAD_SDK install
+      - run: make deps
+      - run: make
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capture-test
+          path: build/*.elf
